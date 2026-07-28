@@ -3,7 +3,7 @@ import path from "node:path";
 
 const fileStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, path.join(process.cwd(), "src", "uploads"));
+    cb(null, path.join(process.cwd(), "src/store", "uploads"));
   },
 
   filename: (req, file, cb) => {

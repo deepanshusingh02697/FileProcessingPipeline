@@ -1,4 +1,5 @@
 import { prisma } from "../../lib/prisma";
+import { createProcessingLog } from "../services/logService";
 
 interface ImageJobData {
   fileId: string;
@@ -23,7 +24,6 @@ export const imageProcessor = async (data: ImageJobData) => {
 
   /*
      Later add:
-
      - generate thumbnail
      - compress image
      - extract metadata
@@ -39,6 +39,52 @@ export const imageProcessor = async (data: ImageJobData) => {
       progress: 100,
     },
   });
+
+
+
+  console.log("Before creating log");
+  await createProcessingLog(
+    data.jobId,
+    "THUMBNAIL",
+    "Thumbnail generation started"
+  );
+
+
+  // Later:
+  // sharp thumbnail generation here
+
+
+  await createProcessingLog(
+    data.jobId,
+    "COMPRESSION",
+    "Image compression started"
+  );
+
+
+  // Later:
+  // image compression here
+
+
+  await createProcessingLog(
+    data.jobId,
+    "COMPLETED",
+    "Image processing completed successfully"
+  );
+  console.log("After creating log");
+
+
+
+
+  await prisma.processingJob.update({
+    where: {
+      id: data.jobId,
+    },
+    data: {
+      status: "COMPLETED",
+      progress: 100,
+    },
+  });
+
 
   await prisma.file.update({
     where: {
