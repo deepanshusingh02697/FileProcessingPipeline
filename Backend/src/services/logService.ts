@@ -5,7 +5,6 @@ export const createProcessingLog = async (
   step: string,
   message: string,
 ) => {
-  console.log("<======= processingLog image =====>");
   
   return prisma.processingLog.create({
     data: {

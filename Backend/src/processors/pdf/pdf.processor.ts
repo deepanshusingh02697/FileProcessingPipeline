@@ -1,4 +1,4 @@
-import { prisma } from "../../lib/prisma";
+import { prisma } from "../../../lib/prisma";
 
 
 export const pdfProcessor = async (
@@ -27,11 +27,9 @@ export const pdfProcessor = async (
 
 
  /*
-    Later:
-
-    - extract text
-    - generate preview
-    - extract metadata
+     extract text
+     generate preview
+     extract metadata
  */
 
 

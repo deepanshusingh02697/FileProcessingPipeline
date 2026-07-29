@@ -29,31 +29,40 @@ enum JobStatus {
 
 model File {
   id            String @id @default(uuid())
+
   filename      String
   mimeType      String
   size          Int
+
   originalPath  String
   processedPath String?
+  thumbnailPath String?
 
-  status   FileStatus @default(PENDING)
-  createAt DateTime   @default(now())
+  metadata      Json?
 
-  jobs ProcessingJob[]
+  status         FileStatus @default(PENDING)
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  jobs           ProcessingJob[]
 }
 
 model ProcessingJob {
   id String @id @default(uuid())
 
   fileId String
-  file   File   @relation(fields: [fileId], references: [id])
+  file File @relation(fields: [fileId], references: [id], onDelete: Cascade)
 
-  status   JobStatus
-  progress Int       @default(0)
+  status   JobStatus @default(QUEUED)
+  progress Int @default(0)
 
-  attempts Int     @default(0)
+  attempts Int @default(0)
   error    String?
 
-  createdAt      DateTime        @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   logs ProcessingLog[]
 }
 
@@ -61,10 +70,10 @@ model ProcessingLog {
   id String @id @default(uuid())
 
   jobId String
-  job   ProcessingJob @relation(fields: [jobId], references: [id])
+  job ProcessingJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
 
-  step      String
-  message   String
+  step    String
+  message String
 
   createdAt DateTime @default(now())
 }

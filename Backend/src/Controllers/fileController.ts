@@ -14,6 +14,9 @@ export const uploadFile = async (
       });
     }
     const file = await createFile(req.file);
+
+    console.log("==================== file============");
+    
     return res.status(201).json({
       success: true,
       message: "File uploaded successfully",

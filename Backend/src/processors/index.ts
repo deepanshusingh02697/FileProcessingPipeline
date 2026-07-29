@@ -1,6 +1,6 @@
-import { imageProcessor } from "./imageProcessor";
-import { pdfProcessor } from "./pdf.processor";
-import { zipProcessor } from "./zipProcessor";
+import { imageProcessor } from "./image/imageProcessor";
+import { pdfProcessor } from "./pdf/pdf.processor";
+import { zipProcessor } from "./zip/zipProcessor";
 
 export const processFile = async (data: any) => {
   if (data.mimeType.startsWith("image/")) {
@@ -17,6 +17,5 @@ export const processFile = async (data: any) => {
   ) {
     return zipProcessor(data);
   }
-
   throw new Error("Unsupported file type");
 };

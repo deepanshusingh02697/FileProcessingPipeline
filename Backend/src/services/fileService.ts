@@ -2,9 +2,10 @@ import { prisma } from "../../lib/prisma";
 import { fileQueue } from "../queues/fileQueue";
 
 export const createFile = async (file: Express.Multer.File) => {
-    console.log("file services");
-    
-  // 1. Save uploaded file information
+  console.log("Loaded from:", import.meta.url);
+  console.log("=== NEW createFile() ===");
+  console.log("file services");
+
   const uploadedFile = await prisma.file.create({
     data: {
       filename: file.filename,
@@ -26,13 +27,28 @@ export const createFile = async (file: Express.Multer.File) => {
   });
 
   // Add job to BullMQ
-  await fileQueue.add("process-file", {
-    fileId: uploadedFile.id,
-    jobId: processingJob.id,
-    filePath: uploadedFile.originalPath,
-    mimeType: uploadedFile.mimeType,
-  });
+  const job = await fileQueue.add(
+    "process-file",
+    {
+      fileId: uploadedFile.id,
+      jobId: processingJob.id,
+      filePath: uploadedFile.originalPath,
+      mimeType: uploadedFile.mimeType,
+    },
+    //retries start for dLq
+    {
+      attempts: 3,
+      backoff: {
+        type: "exponential",
+        delay: 500,
+      },
+      removeOnComplete: 100,
+      removeOnFail: false,
+    },
+  );
+  console.log("Job ID:", job.id);
+  console.log("Attempts:", job.opts.attempts);
+  console.log("Backoff:", job.opts.backoff);
 
-  // Return file details
   return uploadedFile;
 };
