@@ -5,6 +5,7 @@ import path from "node:path";
 import { generateThumbnail } from "./thumbnail";
 import { compressImage } from "./compression";
 import { extractMetadata } from "./metadata";
+import { uploadOnCloudinary } from "../../utils/cloudinary";
 
 interface ImageJobData {
   fileId: string;
@@ -70,7 +71,7 @@ export const imageProcessor = async (data: ImageJobData) => {
       },
     });
 
-    
+    const cloudinaryFile = await uploadOnCloudinary(compressedPath);
 
     // Metadata
     await createProcessingLog(data.jobId, "METADATA", "Extracting metadata");
@@ -94,6 +95,10 @@ export const imageProcessor = async (data: ImageJobData) => {
         status: "COMPLETED",
         processedPath: compressedPath,
         thumbnailPath: thumbnailPath,
+
+        cloudinaryUrl: cloudinaryFile.secure_url,
+        cloudinaryPublicId: cloudinaryFile.public_id,
+
         metadata: {
           width: metadata.width,
           height: metadata.height,

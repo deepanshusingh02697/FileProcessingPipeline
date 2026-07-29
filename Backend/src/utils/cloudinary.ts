@@ -1,11 +1,5 @@
-import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
-
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+import cloudinary from "./cloudinaryConfig";
 
 const uploadOnCloudinary = async (filePath:string):Promise<any> => {
   try {
@@ -15,6 +9,7 @@ const uploadOnCloudinary = async (filePath:string):Promise<any> => {
     const uploadResult = await cloudinary.uploader.upload(filePath, {
       folder: "FileProcessing",
       resource_type: "auto",
+      type: "authenticated",
     });
     console.log("Image upload result : ",uploadResult);
     

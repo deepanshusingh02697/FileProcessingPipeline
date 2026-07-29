@@ -35,10 +35,14 @@ model File {
   size          Int
 
   originalPath  String
+
   processedPath String?
   thumbnailPath String?
-
   metadata      Json?
+
+  cloudinaryUrl      String?
+  cloudinaryPublicId String?
+  
 
   status         FileStatus @default(PENDING)
 
